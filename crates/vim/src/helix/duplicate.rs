@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use editor::{DisplayPoint, display_map::DisplaySnapshot};
+use editor::{DisplayPoint, MultiBufferOffset, display_map::DisplaySnapshot};
 use gpui::Context;
 use text::Bias;
 use ui::Window;
@@ -56,7 +56,8 @@ impl Vim {
         let times = times.unwrap_or(1);
         self.update_editor(cx, |_, editor, cx| {
             let mut selections = Vec::new();
-            let (map, mut original_selections) = editor.selections.all_display(cx);
+            let map = editor.display_snapshot(cx);
+            let mut original_selections = editor.selections.all_display(&map);
             // The order matters, because it is recorded when the selections are added.
             if above {
                 original_selections.reverse();
@@ -110,7 +111,7 @@ fn find_next_valid_duplicate_space(
 fn display_point_range_to_offset_range(
     range: &Range<DisplayPoint>,
     map: &DisplaySnapshot,
-) -> Range<usize> {
+) -> Range<MultiBufferOffset> {
     range.start.to_offset(map, Bias::Left)..range.end.to_offset(map, Bias::Right)
 }
 
